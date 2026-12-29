@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>栖云 · 岚影茶台边桌 — 3D 创意模型展示</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #e9e4db;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+    }
+    .hud {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      background: rgba(24, 22, 20, 0.80);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #f3ede4;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(214, 173, 92, 0.22);
+      width: 300px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+      z-index: 10;
+    }
+    .hud::-webkit-scrollbar { width: 4px; }
+    .hud::-webkit-scrollbar-thumb { background: rgba(214, 173, 92, 0.35); border-radius: 4px; }
+    .hud h1 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      color: #fffaf0;
+      margin-bottom: 4px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      color: #e6c684;
+      background: rgba(214, 173, 92, 0.14);
+      border: 1px solid rgba(214, 173, 92, 0.32);
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin-bottom: 8px;
+    }
+    .hud p.sub {
+      font-size: 11.5px;
+      color: #c2b8aa;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .section-label {
+      font-size: 11px;
+      color: #a99d8e;
+      margin: 12px 0 6px;
+      letter-spacing: 0.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-label span.val {
+      color: #e6c684;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    button {
+      background: rgba(255, 250, 240, 0.08);
+      color: #efe7da;
+      border: 1px solid rgba(255, 250, 240, 0.14);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    button:hover {
+      background: rgba(214, 173, 92, 0.24);
+      border-color: rgba(214, 173, 92, 0.65);
+    }
+    button.active {
+      background: linear-gradient(135deg, #c69a4a, #9a702a);
+      border-color: rgba(245, 218, 156, 0.7);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.export {
+      background: rgba(214, 173, 92, 0.16);
+      border-color: rgba(214, 173, 92, 0.48);
+      color: #f4d898;
+      font-weight: 600;
+      padding: 8px 10px;
+    }
+    button.export:hover {
+      background: rgba(214, 173, 92, 0.34);
+    }
+    input[type="range"] {
+      width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      background: rgba(255, 250, 240, 0.16);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #d8ae5d;
+      border: 2px solid #fff7e6;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .spec-card {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: rgba(24, 22, 20, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #eee6da;
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1px solid rgba(214, 173, 92, 0.2);
+      font-size: 11.5px;
+      line-height: 1.7;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+      z-index: 10;
+    }
+    .spec-card strong { color: #e8c986; font-weight: 600; }
+    .hint {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(24, 22, 20, 0.68);
+      color: #ece4d8;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      letter-spacing: 0.3px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 54px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(24, 22, 20, 0.9);
+      color: #f4d898;
+      border: 1px solid rgba(214, 173, 92, 0.5);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 20;
+    }
+    .toast.show { opacity: 1; }
+    .hud-toggle {
+      display: none;
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 25;
+      background: rgba(24, 22, 20, 0.86);
+      color: #f4d898;
+      border: 1px solid rgba(214, 173, 92, 0.5);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+    @media (max-width: 768px) {
+      .hud-toggle { display: inline-flex; align-items: center; gap: 6px; }
+      .hud {
+        top: 56px;
+        left: 12px;
+        width: min(300px, calc(100vw - 24px));
+        max-height: calc(100vh - 110px);
+        transition: transform 0.22s ease, opacity 0.22s ease;
+      }
+      .hud.mobile-hidden {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-10px);
+      }
+      .spec-card {
+        top: auto;
+        bottom: 44px;
+        right: 12px;
+        left: 12px;
+        font-size: 10.5px;
+        padding: 8px 12px;
+        line-height: 1.5;
+      }
+      .hint {
+        bottom: 10px;
+        font-size: 10.5px;
+        padding: 5px 12px;
+        white-space: nowrap;
+      }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <button class="hud-toggle" id="hud-toggle">控制面板</button>
+  <div class="hud">
+    <div class="badge">宋式极简 × 悬浮茶牌结构</div>
+    <h1>栖云 · 岚影茶台边桌</h1>
+    <p class="sub">以“立牌、茶牌、筹牌”三层榫卯叠合设计，升级全包围格栅隐藏水桶仓、上置自动烧水机承托位与双开换水柜门。</p>
+
+    <div class="section-label">材质主题</div>
+    <div class="btn-grid-3" id="theme-btns">
+      <button data-theme="walnut" class="active">黑胡桃</button>
+      <button data-theme="ash">白蜡木</button>
+      <button data-theme="smoked">烟熏橡</button>
+    </div>
+
+    <div class="section-label">预设视角</div>
+    <div class="btn-grid-3" id="view-btns">
+      <button data-view="hero" class="active">主视角</button>
+      <button data-view="top">俯视图</button>
+      <button data-view="side">立牌侧</button>
+      <button data-view="detail">细节特写</button>
+      <button data-view="back">背面理线</button>
+      <button data-view="low">仰视结构</button>
+    </div>
+
+    <div class="section-label">
+      <span>旋转副盘（茶筹摆臂）</span>
+      <span class="val" id="swivel-val">32°</span>
+    </div>
+    <input type="range" id="swivel-range" min="0" max="120" value="32" />
+
+    <div class="section-label">
+      <span>隐藏抽屉开合</span>
+      <span class="val" id="drawer-val">0%</span>
+    </div>
+    <input type="range" id="drawer-range" min="0" max="100" value="0" />
+
+    <div class="section-label">
+      <span>水桶柜门开合（换水）</span>
+      <span class="val" id="cabinet-val">0%</span>
+    </div>
+    <input type="range" id="cabinet-range" min="0" max="100" value="0" />
+
+    <div class="section-label">
+      <span>结构爆炸分解</span>
+      <span class="val" id="explode-val">0%</span>
+    </div>
+    <input type="range" id="explode-range" min="0" max="100" value="0" />
+
+    <div class="section-label">显示与场景</div>
+    <div class="btn-grid">
+      <button id="btn-teaset" class="active">茶具摆景</button>
+      <button id="btn-dims">尺寸标注</button>
+      <button id="btn-wire">线框结构</button>
+      <button id="btn-rotate">自动旋转</button>
+      <button id="btn-studio" style="grid-column: span 2;">切换深色展厅背景</button>
+    </div>
+
+    <div class="section-label">导出三维模型</div>
+    <div class="btn-grid">
+      <button id="btn-export-glb" class="export">导出 .GLB</button>
+      <button id="btn-export-obj" class="export">导出 .OBJ</button>
+    </div>
+  </div>
+
+  <div class="spec-card">
+    <div><strong>外形尺寸</strong>：460 × 360 × 560 mm（提手高 645 mm）</div>
+    <div><strong>下层结构</strong>：全包围实木背板 + 双开格栅隐藏水桶仓</div>
+    <div><strong>台面动线</strong>：自动烧水机定位圈 · 暗藏穿管孔与竖向导流槽</div>
+  </div>
+
+  <div class="hint">拖拽旋转视角 · 滚轮缩放 · 右键平移 · 实时参数可调节机构形态</div>
+  <div class="toast" id="toast">已触发导出</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
+
+    // === Inlined textures.js ===
+
+function createSeededRandom(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function makeCanvas(w = 512, h = 512) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  return canvas;
+}
+
+function configureTexture(canvas, repeatX = 1, repeatY = 1, isColor = true) {
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  tex.anisotropy = 4;
+  if (isColor) {
+    tex.colorSpace = THREE.SRGBColorSpace;
+  }
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function generateWoodTextures({ baseHex, grainHex, highlightHex, seed = 101, repeatX = 1, repeatY = 1 }) {
+  const w = 512;
+  const h = 512;
+  const colorCanvas = makeCanvas(w, h);
+  const ctx = colorCanvas.getContext('2d');
+  const bumpCanvas = makeCanvas(w, h);
+  const bCtx = bumpCanvas.getContext('2d');
+
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, w, h);
+
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, w, h);
+
+  const rand = createSeededRandom(seed);
+
+  // Subtle plank hue waves
+  for (let y = 0; y < h; y++) {
+    const wave =
+      Math.sin(y * 0.035) * 0.5 +
+      Math.sin(y * 0.11 + 1.4) * 0.3 +
+      Math.sin(y * 0.27 + 0.5) * 0.2;
+    const alpha = 0.06 + Math.abs(wave) * 0.1;
+    ctx.fillStyle = wave > 0 ? highlightHex : grainHex;
+    ctx.globalAlpha = alpha;
+    ctx.fillRect(0, y, w, 1);
+
+    const bVal = Math.floor(128 + wave * 28);
+    bCtx.fillStyle = `rgb(${bVal},${bVal},${bVal})`;
+    bCtx.globalAlpha = 0.5;
+    bCtx.fillRect(0, y, w, 1);
+  }
+  ctx.globalAlpha = 1;
+  bCtx.globalAlpha = 1;
+
+  // Fine organic wood fibers
+  for (let i = 0; i < 240; i++) {
+    const y0 = rand() * h;
+    const amp = 1.5 + rand() * 5.5;
+    const freq = 0.004 + rand() * 0.012;
+    const phase = rand() * Math.PI * 2;
+    const dark = rand() > 0.28;
+    ctx.strokeStyle = dark ? grainHex : highlightHex;
+    ctx.globalAlpha = dark ? 0.12 + rand() * 0.18 : 0.06 + rand() * 0.1;
+    ctx.lineWidth = 0.7 + rand() * 1.9;
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 12) {
+      const y = y0 + Math.sin(x * freq + phase) * amp;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    bCtx.strokeStyle = dark ? '#565656' : '#a4a4a4';
+    bCtx.globalAlpha = 0.25;
+    bCtx.lineWidth = 1;
+    bCtx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  bCtx.globalAlpha = 1;
+
+  // Occasional small wood pores
+  for (let i = 0; i < 420; i++) {
+    const x = rand() * w;
+    const y = rand() * h;
+    const len = 6 + rand() * 24;
+    ctx.fillStyle = grainHex;
+    ctx.globalAlpha = 0.14;
+    ctx.fillRect(x, y, len, 1);
+    bCtx.fillStyle = '#383838';
+    bCtx.globalAlpha = 0.35;
+    bCtx.fillRect(x, y, len, 1);
+  }
+  ctx.globalAlpha = 1;
+  bCtx.globalAlpha = 1;
+
+  return {
+    map: configureTexture(colorCanvas, repeatX, repeatY, true),
+    bumpMap: configureTexture(bumpCanvas, repeatX, repeatY, false),
+  };
+}
+
+function generateStoneTextures({ baseHex, veinHex, accentHex, seed = 202, style = 'slate' }) {
+  const w = 512;
+  const h = 512;
+  const colorCanvas = makeCanvas(w, h);
+  const ctx = colorCanvas.getContext('2d');
+  const bumpCanvas = makeCanvas(w, h);
+  const bCtx = bumpCanvas.getContext('2d');
+
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, w, h);
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, w, h);
+
+  const rand = createSeededRandom(seed);
+
+  // Soft cloudy mineral patches
+  for (let i = 0; i < 110; i++) {
+    const cx = rand() * w;
+    const cy = rand() * h;
+    const r = 20 + rand() * 90;
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    const col = rand() > 0.45 ? veinHex : accentHex;
+    grad.addColorStop(0, col);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = style === 'travertine' ? 0.12 : 0.08;
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  if (style === 'travertine') {
+    // Horizontal layered sedimentary pores
+    for (let i = 0; i < 180; i++) {
+      const x = rand() * w;
+      const y = rand() * h;
+      const len = 12 + rand() * 65;
+      const hh = 1 + rand() * 3.5;
+      ctx.fillStyle = veinHex;
+      ctx.globalAlpha = 0.16 + rand() * 0.2;
+      ctx.fillRect(x, y, len, hh);
+      bCtx.fillStyle = '#404040';
+      bCtx.globalAlpha = 0.4;
+      bCtx.fillRect(x, y, len, hh);
+    }
+  } else {
+    // Organic diagonal mineral veins
+    for (let i = 0; i < 14; i++) {
+      let x = rand() * w;
+      let y = rand() * h;
+      ctx.strokeStyle = i % 3 === 0 ? accentHex : veinHex;
+      ctx.lineWidth = 0.6 + rand() * 2.2;
+      ctx.globalAlpha = 0.12 + rand() * 0.18;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      const steps = 18;
+      for (let s = 0; s < steps; s++) {
+        x += (rand() - 0.2) * 38;
+        y += (rand() - 0.35) * 34;
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      bCtx.strokeStyle = '#9a9a9a';
+      bCtx.lineWidth = ctx.lineWidth;
+      bCtx.globalAlpha = 0.2;
+      bCtx.stroke();
+    }
+  }
+
+  // Micro speckle grain
+  for (let i = 0; i < 2200; i++) {
+    const x = rand() * w;
+    const y = rand() * h;
+    ctx.fillStyle = rand() > 0.5 ? '#ffffff' : '#000000';
+    ctx.globalAlpha = 0.03;
+    ctx.fillRect(x, y, 2, 2);
+  }
+  ctx.globalAlpha = 1;
+  bCtx.globalAlpha = 1;
+
+  return {
+    map: configureTexture(colorCanvas, 1, 1, true),
+    bumpMap: configureTexture(bumpCanvas, 1, 1, false),
+  };
+}
+
+function generateRattanTextures(baseHex = '#a88456', darkHex = '#6c4f2c') {
+  const w = 256;
+  const h = 256;
+  const colorCanvas = makeCanvas(w, h);
+  const ctx = colorCanvas.getContext('2d');
+  const bumpCanvas = makeCanvas(w, h);
+  const bCtx = bumpCanvas.getContext('2d');
+
+  ctx.fillStyle = '#3b2b18';
+  ctx.fillRect(0, 0, w, h);
+  bCtx.fillStyle = '#242424';
+  bCtx.fillRect(0, 0, w, h);
+
+  const cell = 32;
+  for (let y = 0; y < h; y += cell) {
+    for (let x = 0; x < w; x += cell) {
+      const alt = ((x / cell) + (y / cell)) % 2 === 0;
+      ctx.fillStyle = alt ? baseHex : darkHex;
+      ctx.fillRect(x + 2, y + 8, cell - 4, cell - 16);
+      bCtx.fillStyle = alt ? '#d2d2d2' : '#969696';
+      bCtx.fillRect(x + 2, y + 8, cell - 4, cell - 16);
+
+      ctx.fillStyle = alt ? darkHex : baseHex;
+      ctx.fillRect(x + 8, y + 2, cell - 16, cell - 4);
+      bCtx.fillStyle = alt ? '#969696' : '#d2d2d2';
+      bCtx.fillRect(x + 8, y + 2, cell - 16, cell - 4);
+
+      // Subtle strand bevel highlight
+      ctx.fillStyle = 'rgba(255,240,210,0.16)';
+      ctx.fillRect(x + 4, y + 10, cell - 8, 3);
+      ctx.fillRect(x + 10, y + 4, 3, cell - 8);
+    }
+  }
+
+  return {
+    map: configureTexture(colorCanvas, 3, 2, true),
+    bumpMap: configureTexture(bumpCanvas, 3, 2, false),
+  };
+}
+
+function generateBrushedBrassMap() {
+  const w = 256;
+  const h = 256;
+  const canvas = makeCanvas(w, h);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#c8a35d';
+  ctx.fillRect(0, 0, w, h);
+  const rand = createSeededRandom(303);
+  for (let i = 0; i < 420; i++) {
+    const y = rand() * h;
+    ctx.fillStyle = rand() > 0.5 ? '#e4c887' : '#9e7a38';
+    ctx.globalAlpha = 0.08 + rand() * 0.12;
+    ctx.fillRect(0, y, w, 1);
+  }
+  ctx.globalAlpha = 1;
+  return configureTexture(canvas, 1, 1, true);
+}
+
+function createThemeMaterials(themeKey = 'walnut') {
+  const themes = {
+    walnut: {
+      name: '黑胡桃 × 乌金石',
+      wood: { baseHex: '#5a3b27', grainHex: '#2f1c11', highlightHex: '#7a5439', seed: 101 },
+      stone: { baseHex: '#2a2d30', veinHex: '#464a4f', accentHex: '#78756a', seed: 202, style: 'slate' },
+      rattan: ['#a98354', '#6d4e2a'],
+      brassColor: 0xd0a960,
+      ceramicPot: 0x262628,
+      cupGlaze: 0xaabeb6,
+    },
+    ash: {
+      name: '白蜡木 × 浅米洞石',
+      wood: { baseHex: '#c8ab84', grainHex: '#9d7e57', highlightHex: '#e2cca9', seed: 105 },
+      stone: { baseHex: '#dcd3c2', veinHex: '#b9ac95', accentHex: '#efe9dd', seed: 208, style: 'travertine' },
+      rattan: ['#c8ae82', '#9c7e51'],
+      brassColor: 0xc29b54,
+      ceramicPot: 0x4b4640,
+      cupGlaze: 0xdde2dc,
+    },
+    smoked: {
+      name: '烟熏橡木 × 墨玉岩',
+      wood: { baseHex: '#3c342e', grainHex: '#1f1a16', highlightHex: '#574c42', seed: 109 },
+      stone: { baseHex: '#1f2b28', veinHex: '#334842', accentHex: '#6c877c', seed: 215, style: 'slate' },
+      rattan: ['#7d6b54', '#4f4030'],
+      brassColor: 0xc8a468,
+      ceramicPot: 0x1d1f21,
+      cupGlaze: 0x91a89f,
+    },
+  };
+
+  const cfg = themes[themeKey] || themes.walnut;
+  const woodTex = generateWoodTextures(cfg.wood);
+  const stoneTex = generateStoneTextures(cfg.stone);
+  const rattanTex = generateRattanTextures(cfg.rattan[0], cfg.rattan[1]);
+  const brassTex = generateBrushedBrassMap();
+
+  return {
+    key: themeKey,
+    name: cfg.name,
+    wood: new THREE.MeshStandardMaterial({
+      map: woodTex.map,
+      bumpMap: woodTex.bumpMap,
+      bumpScale: 0.025,
+      roughness: 0.56,
+      metalness: 0.04,
+    }),
+    woodDark: new THREE.MeshStandardMaterial({
+      map: woodTex.map,
+      bumpMap: woodTex.bumpMap,
+      bumpScale: 0.03,
+      color: 0xd8cec4,
+      roughness: 0.62,
+      metalness: 0.03,
+    }),
+    stone: new THREE.MeshStandardMaterial({
+      map: stoneTex.map,
+      bumpMap: stoneTex.bumpMap,
+      bumpScale: 0.02,
+      roughness: 0.44,
+      metalness: 0.08,
+    }),
+    rattan: new THREE.MeshStandardMaterial({
+      map: rattanTex.map,
+      bumpMap: rattanTex.bumpMap,
+      bumpScale: 0.04,
+      roughness: 0.78,
+      metalness: 0.02,
+    }),
+    brass: new THREE.MeshStandardMaterial({
+      color: cfg.brassColor,
+      map: brassTex,
+      roughness: 0.28,
+      metalness: 0.88,
+    }),
+    brassDark: new THREE.MeshStandardMaterial({
+      color: 0x6f552b,
+      roughness: 0.42,
+      metalness: 0.8,
+    }),
+    ceramicPot: new THREE.MeshStandardMaterial({
+      color: cfg.ceramicPot,
+      roughness: 0.68,
+      metalness: 0.12,
+    }),
+    cupGlaze: new THREE.MeshStandardMaterial({
+      color: cfg.cupGlaze,
+      roughness: 0.22,
+      metalness: 0.05,
+    }),
+    twig: new THREE.MeshStandardMaterial({
+      color: 0x4b382a,
+      roughness: 0.85,
+      metalness: 0.0,
+    }),
+    blossom: new THREE.MeshStandardMaterial({
+      color: 0xf4ebe1,
+      roughness: 0.5,
+      metalness: 0.0,
+    }),
+  };
+}
+
+    // === Inlined tableModel.js ===
+
+function createRoundedRectShape(width, height, radius) {
+  const s = new THREE.Shape();
+  const x = -width / 2;
+  const y = -height / 2;
+  const r = Math.min(radius, width / 2, height / 2);
+
+  s.moveTo(x + r, y);
+  s.lineTo(x + width - r, y);
+  s.quadraticCurveTo(x + width, y, x + width, y + r);
+  s.lineTo(x + width, y + height - r);
+  s.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+  s.lineTo(x + r, y + height);
+  s.quadraticCurveTo(x, y + height, x, y + height - r);
+  s.lineTo(x, y + r);
+  s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+
+function createExtrudedRoundedBox(width, depth, thickness, radius, bevel = 0.035) {
+  const shape = createRoundedRectShape(width, depth, radius);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: Math.max(0.01, thickness - bevel * 2),
+    bevelEnabled: true,
+    bevelSegments: 4,
+    steps: 1,
+    bevelSize: bevel,
+    bevelThickness: bevel,
+    curveSegments: 20,
+  });
+  // Lay flat in XZ plane, bottom at y = 0
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, bevel, 0);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function createRoundedHolePath(cx, cy, width, height, radius) {
+  const p = new THREE.Path();
+  const x = cx - width / 2;
+  const y = cy - height / 2;
+  const r = Math.min(radius, width / 2, height / 2);
+
+  p.moveTo(x + r, y);
+  p.lineTo(x + width - r, y);
+  p.quadraticCurveTo(x + width, y, x + width, y + r);
+  p.lineTo(x + width, y + height - r);
+  p.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+  p.lineTo(x + r, y + height);
+  p.quadraticCurveTo(x, y + height, x, y + height - r);
+  p.lineTo(x, y + r);
+  p.quadraticCurveTo(x, y, x + r, y);
+  return p;
+}
+
+function enableShadows(obj) {
+  obj.traverse((child) => {
+    if (child.isMesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+    }
+  });
+}
+
+function createLine(points, color = 0xd0a960) {
+  const geo = new THREE.BufferGeometry().setFromPoints(points);
+  const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 });
+  return new THREE.Line(geo, mat);
+}
+
+function makeTextSprite(text) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 80;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'rgba(20, 22, 24, 0.78)';
+  ctx.beginPath();
+  ctx.roundRect(12, 12, 232, 56, 28);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(210, 174, 102, 0.85)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.fillStyle = '#f5ecd9';
+  ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 128, 41);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(1.3, 0.4, 1);
+  return sprite;
+}
+
+function buildTeaSet(materials) {
+  const group = new THREE.Group();
+  group.name = 'TeaSetProps';
+
+  // 1. Matte black ceramic kettle (tetsubin style) on main stone top (y = 5.57)
+  const kettleGroup = new THREE.Group();
+  kettleGroup.position.set(-0.65, 5.57, 0.05);
+
+  const potProfile = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(0.42, 0.0),
+    new THREE.Vector2(0.56, 0.14),
+    new THREE.Vector2(0.62, 0.34),
+    new THREE.Vector2(0.56, 0.56),
+    new THREE.Vector2(0.42, 0.68),
+    new THREE.Vector2(0.32, 0.72),
+    new THREE.Vector2(0.30, 0.74),
+  ];
+  const potGeo = new THREE.LatheGeometry(potProfile, 36);
+  const potBody = new THREE.Mesh(potGeo, materials.ceramicPot);
+  kettleGroup.add(potBody);
+
+  // Brass rim ring
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.31, 0.018, 12, 32),
+    materials.brass
+  );
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = 0.73;
+  kettleGroup.add(rim);
+
+  // Lid & knob
+  const lid = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.31, 0.05, 32),
+    materials.ceramicPot
+  );
+  lid.position.y = 0.745;
+  kettleGroup.add(lid);
+
+  const knob = new THREE.Mesh(
+    new THREE.SphereGeometry(0.06, 18, 14),
+    materials.brass
+  );
+  knob.scale.set(1.0, 0.78, 1.0);
+  knob.position.y = 0.81;
+  kettleGroup.add(knob);
+
+  // Spout
+  const spoutCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.52, 0.30, 0),
+    new THREE.Vector3(0.76, 0.42, 0),
+    new THREE.Vector3(0.90, 0.62, 0),
+    new THREE.Vector3(0.98, 0.70, 0),
+  ]);
+  const spoutGeo = new THREE.TubeGeometry(spoutCurve, 18, 0.062, 12, false);
+  const spout = new THREE.Mesh(spoutGeo, materials.ceramicPot);
+  kettleGroup.add(spout);
+
+  // Overhead arched brass handle
+  const handleCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.68, -0.36),
+    new THREE.Vector3(0, 1.18, -0.28),
+    new THREE.Vector3(0, 1.32, 0),
+    new THREE.Vector3(0, 1.18, 0.28),
+    new THREE.Vector3(0, 0.68, 0.36),
+  ]);
+  const handleGeo = new THREE.TubeGeometry(handleCurve, 28, 0.026, 10, false);
+  const handle = new THREE.Mesh(handleGeo, materials.brassDark);
+  kettleGroup.add(handle);
+
+  // Handle mounts
+  for (const zSign of [-1, 1]) {
+    const lug = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.08, 12), materials.brass);
+    lug.position.set(0, 0.66, zSign * 0.36);
+    kettleGroup.add(lug);
+  }
+  group.add(kettleGroup);
+
+  // 2. Two celadon tea cups on wooden coasters
+  const cupPositions = [
+    [0.52, 5.57, 0.62],
+    [0.72, 5.57, -0.36],
+  ];
+  cupPositions.forEach(([cx, cy, cz], idx) => {
+    const coaster = new THREE.Mesh(
+      createExtrudedRoundedBox(0.56, 0.56, 0.045, 0.14, 0.01),
+      materials.woodDark
+    );
+    coaster.position.set(cx, cy, cz);
+    coaster.rotation.y = idx === 0 ? 0.16 : -0.22;
+    group.add(coaster);
+
+    const cupProfile = [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.14, 0.0),
+      new THREE.Vector2(0.21, 0.08),
+      new THREE.Vector2(0.23, 0.24),
+      new THREE.Vector2(0.20, 0.30),
+      new THREE.Vector2(0.175, 0.30),
+      new THREE.Vector2(0.19, 0.21),
+      new THREE.Vector2(0.12, 0.045),
+      new THREE.Vector2(0.0, 0.045),
+    ];
+    const cup = new THREE.Mesh(new THREE.LatheGeometry(cupProfile, 28), materials.cupGlaze);
+    cup.position.set(cx, cy + 0.045, cz);
+    group.add(cup);
+  });
+
+  // 3. Brass tea scoop (cha ze)
+  const scoop = new THREE.Mesh(
+    createExtrudedRoundedBox(0.68, 0.20, 0.032, 0.09, 0.008),
+    materials.brass
+  );
+  scoop.position.set(0.26, 5.57, -0.92);
+  scoop.rotation.y = 0.28;
+  group.add(scoop);
+
+  // 4. Minimalist small vase on lower shelf (y = 3.74)
+  const vaseProfile = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(0.22, 0.0),
+    new THREE.Vector2(0.28, 0.22),
+    new THREE.Vector2(0.24, 0.48),
+    new THREE.Vector2(0.12, 0.68),
+    new THREE.Vector2(0.14, 0.80),
+  ];
+  const vase = new THREE.Mesh(new THREE.LatheGeometry(vaseProfile, 24), materials.cupGlaze);
+  vase.position.set(1.15, 3.74, -0.45);
+  group.add(vase);
+
+  const twigCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(1.15, 4.35, -0.45),
+    new THREE.Vector3(1.10, 4.82, -0.42),
+    new THREE.Vector3(1.22, 5.20, -0.32),
+  ]);
+  const twig = new THREE.Mesh(new THREE.TubeGeometry(twigCurve, 12, 0.018, 6, false), materials.twig);
+  group.add(twig);
+
+  const blossomPositions = [
+    [1.13, 4.92, -0.39],
+    [1.20, 5.12, -0.34],
+  ];
+  blossomPositions.forEach(([bx, by, bz]) => {
+    const bud = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), materials.blossom);
+    bud.position.set(bx, by, bz);
+    group.add(bud);
+  });
+
+  // Small tea caddy on lower shelf
+  const caddy = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.66, 28), materials.ceramicPot);
+  caddy.position.set(0.35, 3.74 + 0.33, -0.58);
+  group.add(caddy);
+  const caddyCap = new THREE.Mesh(new THREE.CylinderGeometry(0.295, 0.295, 0.14, 28), materials.brass);
+  caddyCap.position.set(0.35, 3.74 + 0.67, -0.58);
+  group.add(caddyCap);
+
+  enableShadows(group);
+  return group;
+}
+
+function buildDimensionsGroup() {
+  const group = new THREE.Group();
+  group.name = 'Dimensions';
+  group.visible = false;
+
+  const gold = 0xd6ad5c;
+
+  // Width: 460 mm (x: -2.30 to 2.30)
+  group.add(createLine([
+    new THREE.Vector3(-2.30, 0.05, 2.25),
+    new THREE.Vector3(2.30, 0.05, 2.25),
+  ], gold));
+  group.add(createLine([
+    new THREE.Vector3(-2.30, 0.05, 1.85),
+    new THREE.Vector3(-2.30, 0.05, 2.40),
+  ], gold));
+  group.add(createLine([
+    new THREE.Vector3(2.30, 0.05, 1.85),
+    new THREE.Vector3(2.30, 0.05, 2.40),
+  ], gold));
+  const wLabel = makeTextSprite('宽 460 mm');
+  wLabel.position.set(0, 0.25, 2.45);
+  group.add(wLabel);
+
+  // Depth: 360 mm (z: -1.80 to 1.80)
+  group.add(createLine([
+    new THREE.Vector3(2.75, 0.05, -1.80),
+    new THREE.Vector3(2.75, 0.05, 1.80),
+  ], gold));
+  group.add(createLine([
+    new THREE.Vector3(2.35, 0.05, -1.80),
+    new THREE.Vector3(2.90, 0.05, -1.80),
+  ], gold));
+  group.add(createLine([
+    new THREE.Vector3(2.35, 0.05, 1.80),
+    new THREE.Vector3(2.90, 0.05, 1.80),
+  ], gold));
+  const dLabel = makeTextSprite('深 360 mm');
+  dLabel.position.set(3.02, 0.25, 0);
+  group.add(dLabel);
+
+  // Height: 560 mm (tabletop)
+  group.add(createLine([
+    new THREE.Vector3(-2.75, 0, 1.80),
+    new THREE.Vector3(-2.75, 5.60, 1.80),
+  ], gold));
+  group.add(createLine([
+    new THREE.Vector3(-2.35, 0, 1.80),
+    new THREE.Vector3(-2.90, 0, 1.80),
+  ], gold));
+  group.add(createLine([
+    new THREE.Vector3(-2.35, 5.60, 1.80),
+    new THREE.Vector3(-2.90, 5.60, 1.80),
+  ], gold));
+  const hLabel = makeTextSprite('高 560 mm');
+  hLabel.position.set(-3.18, 2.80, 1.80);
+  group.add(hLabel);
+
+  // Handle plaque height: 645 mm
+  group.add(createLine([
+    new THREE.Vector3(2.75, 0, -1.30),
+    new THREE.Vector3(2.75, 6.45, -1.30),
+  ], 0x89c4c2));
+  const hhLabel = makeTextSprite('提手 645 mm');
+  hhLabel.position.set(3.25, 6.18, -1.30);
+  group.add(hhLabel);
+
+  return group;
+}
+
+function buildTeaSideTable(materials) {
+  const root = new THREE.Group();
+  root.name = 'QiYun_TeaSideTable';
+
+  const explodeEntries = [];
+  const registerExplode = (obj, offsetVec) => {
+    explodeEntries.push({
+      obj,
+      base: obj.position.clone(),
+      offset: offsetVec.clone(),
+    });
+  };
+
+  // =========================================================
+  // 1. BASE & BRASS LEVELING FEET (y = 0 .. 0.46)
+  // =========================================================
+  const baseGroup = new THREE.Group();
+  baseGroup.name = 'BaseAndFeet';
+
+  const footCoords = [
+    [-1.78, -1.20],
+    [1.78, -1.20],
+    [-1.78, 1.20],
+    [1.78, 1.20],
+  ];
+  footCoords.forEach(([fx, fz]) => {
+    const foot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.155, 0.095, 0.22, 24),
+      materials.brass
+    );
+    foot.position.set(fx, 0.11, fz);
+    baseGroup.add(foot);
+
+    const pad = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.105, 0.105, 0.025, 24),
+      materials.brassDark
+    );
+    pad.position.set(fx, 0.0125, fz);
+    baseGroup.add(pad);
+  });
+
+  // Base wooden plaque slab with cable pass-through hole
+  const baseShape = createRoundedRectShape(4.36, 3.36, 0.34);
+  const cableHole = new THREE.Path();
+  cableHole.absarc(1.22, -0.78, 0.17, 0, Math.PI * 2, true);
+  baseShape.holes.push(cableHole);
+
+  const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
+    depth: 0.18,
+    bevelEnabled: true,
+    bevelSegments: 4,
+    bevelSize: 0.03,
+    bevelThickness: 0.03,
+    curveSegments: 24,
+  });
+  baseGeo.rotateX(-Math.PI / 2);
+  baseGeo.translate(0, 0.25, 0);
+  baseGeo.computeVertexNormals();
+  const baseSlab = new THREE.Mesh(baseGeo, materials.wood);
+  baseGroup.add(baseSlab);
+
+  // Brass grommet ring for kettle cord
+  const grommet = new THREE.Mesh(
+    new THREE.TorusGeometry(0.18, 0.026, 12, 28),
+    materials.brass
+  );
+  grommet.rotation.x = Math.PI / 2;
+  grommet.position.set(1.22, 0.458, 0.78);
+  baseGroup.add(grommet);
+
+  // Subtle brass inlay strip along front edge of base
+  const baseBrassLine = new THREE.Mesh(
+    new THREE.BoxGeometry(2.8, 0.018, 0.02),
+    materials.brass
+  );
+  baseBrassLine.position.set(-0.2, 0.462, 1.54);
+  baseGroup.add(baseBrassLine);
+
+  enableShadows(baseGroup);
+  root.add(baseGroup);
+  registerExplode(baseGroup, new THREE.Vector3(0, -0.85, 0));
+
+  // =========================================================
+  // 2. STRUCTURAL COLUMNS & REAR CABLE CHANNEL
+  // =========================================================
+  const frameGroup = new THREE.Group();
+  frameGroup.name = 'StructuralFrame';
+
+  // Left front & rear mortise columns
+  const colPositions = [
+    [-1.78, 1.02],
+    [-1.78, -0.95],
+  ];
+  colPositions.forEach(([cx, cz]) => {
+    const col = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.135, 4.82, 24),
+      materials.wood
+    );
+    col.position.set(cx, 0.46 + 2.41, cz);
+    frameGroup.add(col);
+
+    // Lower & upper brass collars
+    for (const cy of [0.58, 5.14]) {
+      const collar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.145, 0.145, 0.09, 24),
+        materials.brass
+      );
+      collar.position.set(cx, cy, cz);
+      frameGroup.add(collar);
+    }
+  });
+
+  // Cross stretchers between left columns
+  for (const sy of [1.82, 3.65]) {
+    const bar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.055, 1.97, 16),
+      materials.woodDark
+    );
+    bar.rotation.x = Math.PI / 2;
+    bar.position.set(-1.78, sy, 0.035);
+    frameGroup.add(bar);
+  }
+
+  // Rear cable-management upright channel
+  const rearPost = new THREE.Mesh(
+    createExtrudedRoundedBox(0.30, 0.18, 4.80, 0.06, 0.02),
+    materials.woodDark
+  );
+  rearPost.position.set(0.60, 0.46, -1.26);
+  frameGroup.add(rearPost);
+
+  // Brass cable clips along rear post
+  for (const cy of [1.50, 2.85, 4.25]) {
+    const clip = new THREE.Mesh(
+      new THREE.TorusGeometry(0.085, 0.016, 8, 18, Math.PI),
+      materials.brass
+    );
+    clip.rotation.x = Math.PI / 2;
+    clip.rotation.z = Math.PI;
+    clip.position.set(0.60, cy, -1.35);
+    frameGroup.add(clip);
+  }
+
+  enableShadows(frameGroup);
+  root.add(frameGroup);
+  registerExplode(frameGroup, new THREE.Vector3(-0.75, 0, 0));
+
+  // =========================================================
+  // 2B. ENCLOSED WATER-JUG CABINET (VISUALLY CONCEALED, y = 0.46 .. 3.55)
+  // =========================================================
+  const cabinetGroup = new THREE.Group();
+  cabinetGroup.name = 'HiddenWaterCabinet';
+
+  // Rear full enclosure panel (with hose/cable grommet)
+  const backPanel = new THREE.Mesh(
+    new THREE.BoxGeometry(3.84, 3.09, 0.10),
+    materials.woodDark
+  );
+  backPanel.position.set(0.10, 0.46 + 1.545, -1.18);
+  cabinetGroup.add(backPanel);
+
+  // Rear panel brass grommet ring for water hose & power cable
+  const backGrommet = new THREE.Mesh(
+    new THREE.TorusGeometry(0.13, 0.022, 10, 24),
+    materials.brass
+  );
+  backGrommet.position.set(-0.65, 2.75, -1.12);
+  cabinetGroup.add(backGrommet);
+
+  // Dark inner bore behind rear grommet to read as a precision through-hole
+  const backHoleBore = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.105, 0.105, 0.12, 20),
+    materials.brassDark
+  );
+  backHoleBore.rotation.x = Math.PI / 2;
+  backHoleBore.position.set(-0.65, 2.75, -1.18);
+  cabinetGroup.add(backHoleBore);
+
+  // Concealed vertical water-hose chase channel (cabinet -> middle shelf -> main tabletop)
+  const chaseBacking = new THREE.Mesh(
+    new THREE.BoxGeometry(0.28, 2.62, 0.045),
+    materials.woodDark
+  );
+  chaseBacking.position.set(-0.65, 3.96, -1.24);
+  cabinetGroup.add(chaseBacking);
+
+  for (const sx of [-0.77, -0.53]) {
+    const chaseSide = new THREE.Mesh(
+      new THREE.BoxGeometry(0.04, 2.62, 0.13),
+      materials.woodDark
+    );
+    chaseSide.position.set(sx, 3.96, -1.18);
+    cabinetGroup.add(chaseSide);
+  }
+
+  // Brushed brass retaining clips guiding the supply hose upward
+  for (const cy of [3.22, 4.18, 4.86]) {
+    const hoseClip = new THREE.Mesh(
+      new THREE.TorusGeometry(0.056, 0.012, 8, 18, Math.PI),
+      materials.brass
+    );
+    hoseClip.rotation.x = Math.PI / 2;
+    hoseClip.position.set(-0.65, cy, -1.17);
+    cabinetGroup.add(hoseClip);
+  }
+
+  // Middle shelf rear pass-through brass collar
+  const midPortRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.095, 0.018, 10, 24),
+    materials.brass
+  );
+  midPortRing.rotation.x = Math.PI / 2;
+  midPortRing.position.set(-0.65, 3.775, -1.18);
+  cabinetGroup.add(midPortRing);
+
+  // Left side full enclosure panel (connects front & rear columns)
+  const leftPanel = new THREE.Mesh(
+    new THREE.BoxGeometry(0.10, 3.09, 2.38),
+    materials.wood
+  );
+  leftPanel.position.set(-1.74, 0.46 + 1.545, -0.02);
+  cabinetGroup.add(leftPanel);
+
+  // Brass inlay accent strips on left panel outer face
+  for (const ly of [1.25, 1.85, 2.45]) {
+    const strip = new THREE.Mesh(
+      new THREE.BoxGeometry(0.018, 0.024, 1.76),
+      materials.brass
+    );
+    strip.position.set(-1.798, ly, -0.02);
+    cabinetGroup.add(strip);
+  }
+
+  // Right inner closing lip (seals neatly against the plaque handle panel)
+  const rightLip = new THREE.Mesh(
+    new THREE.BoxGeometry(0.08, 3.09, 2.38),
+    materials.woodDark
+  );
+  rightLip.position.set(1.94, 0.46 + 1.545, -0.02);
+  cabinetGroup.add(rightLip);
+
+  // Front top rail under hidden drawer so doors close flush
+  const topRail = new THREE.Mesh(
+    new THREE.BoxGeometry(3.68, 0.08, 0.10),
+    materials.woodDark
+  );
+  topRail.position.set(0.10, 3.12, 1.12);
+  cabinetGroup.add(topRail);
+
+  // Subtle brass retaining ring on floor for water jug
+  const jugRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.84, 0.02, 10, 40),
+    materials.brass
+  );
+  jugRing.rotation.x = Math.PI / 2;
+  jugRing.position.set(0.05, 0.47, -0.05);
+  cabinetGroup.add(jugRing);
+
+  // Right-side spacer panel beside the drawer (y = 3.12 .. 3.55, x = 0.86 .. 1.94)
+  // Closes the gap next to the sliding drawer so the lower silhouette stays unified
+  const drawerSideFill = new THREE.Mesh(
+    new THREE.BoxGeometry(1.08, 0.43, 0.10),
+    materials.wood
+  );
+  drawerSideFill.position.set(1.40, 3.335, 1.12);
+  cabinetGroup.add(drawerSideFill);
+
+  const drawerSideFillBack = new THREE.Mesh(
+    new THREE.BoxGeometry(1.08, 0.43, 2.28),
+    materials.woodDark
+  );
+  drawerSideFillBack.position.set(1.40, 3.335, -0.02);
+  cabinetGroup.add(drawerSideFillBack);
+
+  enableShadows(cabinetGroup);
+  root.add(cabinetGroup);
+  registerExplode(cabinetGroup, new THREE.Vector3(0, -0.55, -0.85));
+
+  // Concealed water jug inside cabinet (only seen when doors open)
+  const waterJugGroup = new THREE.Group();
+  waterJugGroup.name = 'ConcealedWaterJug';
+  waterJugGroup.position.set(0.05, 0.46, -0.05);
+
+  const jugMat = new THREE.MeshPhysicalMaterial({
+    color: 0x89b8cc,
+    roughness: 0.28,
+    metalness: 0.02,
+    transmission: 0.45,
+    transparent: true,
+    opacity: 0.86,
+  });
+  const jugProfile = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(0.74, 0.0),
+    new THREE.Vector2(0.78, 0.12),
+    new THREE.Vector2(0.78, 1.72),
+    new THREE.Vector2(0.68, 1.98),
+    new THREE.Vector2(0.28, 2.16),
+    new THREE.Vector2(0.26, 2.34),
+  ];
+  const jugBody = new THREE.Mesh(new THREE.LatheGeometry(jugProfile, 32), jugMat);
+  waterJugGroup.add(jugBody);
+
+  // Subtle horizontal structural ribs on the jug
+  for (const ry of [0.55, 1.05, 1.50]) {
+    const rib = new THREE.Mesh(
+      new THREE.TorusGeometry(0.78, 0.018, 8, 32),
+      jugMat
+    );
+    rib.rotation.x = Math.PI / 2;
+    rib.position.y = ry;
+    waterJugGroup.add(rib);
+  }
+
+  // Pump cap & FULL silicone supply hose routing:
+  // water jug -> rear cabinet grommet -> vertical chase channel -> middle shelf grommet -> tabletop port -> kettle
+  const jugCap = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.29, 0.12, 24),
+    materials.brassDark
+  );
+  jugCap.position.y = 2.38;
+  waterJugGroup.add(jugCap);
+
+  // Full path expressed in waterJugGroup local coordinates (world = local + [0.05, 0.46, -0.05])
+  const hoseCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.00, 2.42, 0.00),     // jug cap top (world: 0.05, 2.88, -0.05)
+    new THREE.Vector3(-0.18, 2.66, -0.38),   // gentle arch inside cabinet
+    new THREE.Vector3(-0.70, 2.32, -1.10),   // pass through rear cabinet grommet (-0.65, 2.78, -1.15)
+    new THREE.Vector3(-0.70, 3.22, -1.13),   // climb inside vertical conduit channel
+    new THREE.Vector3(-0.70, 4.18, -1.13),   // pass through middle shelf rear port
+    new THREE.Vector3(-0.70, 4.92, -1.07),   // curve under main tabletop
+    new THREE.Vector3(-0.70, 5.26, -1.03),   // emerge from tabletop brass port (-0.65, 5.72, -1.08)
+    new THREE.Vector3(-0.70, 5.52, -0.78),   // graceful swan-neck toward kettle
+    new THREE.Vector3(-0.70, 5.44, -0.44),   // reach kettle rear intake rim
+  ]);
+  const hoseMat = new THREE.MeshStandardMaterial({
+    color: 0xe6ebef,
+    roughness: 0.36,
+    metalness: 0.08,
+  });
+  const hose = new THREE.Mesh(new THREE.TubeGeometry(hoseCurve, 64, 0.036, 12, false), hoseMat);
+  waterJugGroup.add(hose);
+
+  enableShadows(waterJugGroup);
+  root.add(waterJugGroup);
+  registerExplode(waterJugGroup, new THREE.Vector3(0, -0.25, 0.35));
+
+  // Front double slatted doors (opaque backing completely hides the jug!)
+  const createCabinetDoor = (width, isLeft) => {
+    const pivot = new THREE.Group();
+    pivot.name = isLeft ? 'CabinetDoorLeft' : 'CabinetDoorRight';
+    const dir = isLeft ? 1 : -1;
+    const height = 2.62;
+    const cy = height / 2;
+
+    // Solid opaque backing board (blocks sightlines completely)
+    const back = new THREE.Mesh(
+      new THREE.BoxGeometry(width - 0.02, height, 0.05),
+      materials.woodDark
+    );
+    back.position.set(dir * (width / 2), cy, 0);
+    pivot.add(back);
+
+    // Outer solid wood stiles & rails frame
+    const railH = 0.14;
+    for (const ry of [railH / 2, height - railH / 2]) {
+      const rail = new THREE.Mesh(
+        new THREE.BoxGeometry(width - 0.015, railH, 0.09),
+        materials.wood
+      );
+      rail.position.set(dir * (width / 2), ry, 0.03);
+      pivot.add(rail);
+    }
+    const stileW = 0.12;
+    for (const sx of [stileW / 2, width - stileW / 2]) {
+      const stile = new THREE.Mesh(
+        new THREE.BoxGeometry(stileW, height, 0.09),
+        materials.wood
+      );
+      stile.position.set(dir * sx, cy, 0.03);
+      pivot.add(stile);
+    }
+
+    // Fine Song-style vertical slats across the face
+    const innerW = width - stileW * 2;
+    const slatCount = 11;
+    for (let i = 0; i < slatCount; i++) {
+      const frac = (i + 0.5) / slatCount;
+      const sx = stileW + frac * innerW;
+      const slat = new THREE.Mesh(
+        new THREE.BoxGeometry(0.055, height - railH * 2, 0.055),
+        materials.wood
+      );
+      slat.position.set(dir * sx, cy, 0.04);
+      pivot.add(slat);
+    }
+
+    // Slim vertical brushed-brass handle bar near center seam
+    const handleX = dir * (width - 0.22);
+    const handle = new THREE.Mesh(
+      createExtrudedRoundedBox(0.042, 0.055, 0.58, 0.016, 0.006),
+      materials.brass
+    );
+    handle.position.set(handleX, cy - 0.12, 0.095);
+    pivot.add(handle);
+
+    // Small brass hinge barrels
+    for (const hy of [0.38, height - 0.38]) {
+      const hinge = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.025, 0.025, 0.14, 12),
+        materials.brass
+      );
+      hinge.position.set(dir * 0.01, hy, 0.045);
+      pivot.add(hinge);
+    }
+
+    enableShadows(pivot);
+    return pivot;
+  };
+
+  const doorLeftPivot = createCabinetDoor(1.80, true);
+  doorLeftPivot.position.set(-1.70, 0.47, 1.12);
+  root.add(doorLeftPivot);
+  registerExplode(doorLeftPivot, new THREE.Vector3(-0.35, -0.35, 1.25));
+
+  const doorRightPivot = createCabinetDoor(1.80, false);
+  doorRightPivot.position.set(1.90, 0.47, 1.12);
+  root.add(doorRightPivot);
+  registerExplode(doorRightPivot, new THREE.Vector3(0.35, -0.35, 1.25));
+
+  // =========================================================
+  // 3. SIGNATURE "PLAQUE" HANDLE SCREEN (RIGHT SIDE, x = 2.04)
+  // =========================================================
+  const plaqueGroup = new THREE.Group();
+  plaqueGroup.name = 'PlaqueHandlePanel';
+
+  const plaqueShape = createRoundedRectShape(2.60, 5.99, 0.44);
+  // Rounded pill handle cutout near top
+  plaqueShape.holes.push(createRoundedHolePath(0, 2.38, 0.96, 0.30, 0.15));
+
+  const plaqueGeo = new THREE.ExtrudeGeometry(plaqueShape, {
+    depth: 0.12,
+    bevelEnabled: true,
+    bevelSegments: 4,
+    bevelSize: 0.025,
+    bevelThickness: 0.025,
+    curveSegments: 24,
+  });
+  // Rotate so panel lies in YZ plane, x centered at 0, bottom at y = 0.46
+  plaqueGeo.rotateY(Math.PI / 2);
+  plaqueGeo.translate(-0.06, 0.46 + 5.99 / 2, 0);
+  plaqueGeo.computeVertexNormals();
+
+  const plaqueMesh = new THREE.Mesh(plaqueGeo, materials.wood);
+  plaqueGroup.add(plaqueMesh);
+
+  // Brass handle inner trim ring
+  const trimShape = createRoundedRectShape(1.02, 0.36, 0.18);
+  trimShape.holes.push(createRoundedHolePath(0, 0, 0.92, 0.26, 0.13));
+  const trimGeo = new THREE.ExtrudeGeometry(trimShape, {
+    depth: 0.155,
+    bevelEnabled: false,
+    curveSegments: 20,
+  });
+  trimGeo.rotateY(Math.PI / 2);
+  trimGeo.translate(-0.0775, 5.835, 0);
+  const handleTrim = new THREE.Mesh(trimGeo, materials.brass);
+  plaqueGroup.add(handleTrim);
+
+  // Decorative brass "tea mountain" contour lines inlaid on outer face
+  const inlayMat = materials.brass;
+  const lineSpecs = [
+    [
+      new THREE.Vector3(0.088, 2.20, -1.05),
+      new THREE.Vector3(0.088, 2.85, -0.35),
+      new THREE.Vector3(0.088, 2.48, 0.30),
+      new THREE.Vector3(0.088, 3.12, 1.02),
+    ],
+    [
+      new THREE.Vector3(0.088, 1.75, -1.05),
+      new THREE.Vector3(0.088, 2.15, -0.18),
+      new THREE.Vector3(0.088, 1.88, 0.55),
+      new THREE.Vector3(0.088, 2.35, 1.05),
+    ],
+    [
+      new THREE.Vector3(0.088, 1.32, -1.02),
+      new THREE.Vector3(0.088, 1.56, 0.08),
+      new THREE.Vector3(0.088, 1.42, 1.04),
+    ],
+  ];
+  lineSpecs.forEach((pts) => {
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const tube = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 32, 0.015, 6, false),
+      inlayMat
+    );
+    plaqueGroup.add(tube);
+  });
+
+  plaqueGroup.position.set(2.04, 0, 0);
+  enableShadows(plaqueGroup);
+  root.add(plaqueGroup);
+  registerExplode(plaqueGroup, new THREE.Vector3(1.55, 0.15, 0));
+
+  // =========================================================
+  // 4. FLOATING MIDDLE RATTAN SHELF & HIDDEN DRAWER
+  // =========================================================
+  const shelfGroup = new THREE.Group();
+  shelfGroup.name = 'MiddleShelf';
+
+  // Outer wooden tray frame
+  const shelfFrame = new THREE.Mesh(
+    createExtrudedRoundedBox(3.86, 2.52, 0.22, 0.22, 0.025),
+    materials.wood
+  );
+  shelfFrame.position.set(0.10, 3.55, 0);
+  shelfGroup.add(shelfFrame);
+
+  // Woven rattan deck inlay
+  const rattanDeck = new THREE.Mesh(
+    createExtrudedRoundedBox(3.52, 2.18, 0.04, 0.14, 0.008),
+    materials.rattan
+  );
+  rattanDeck.position.set(0.10, 3.74, 0);
+  shelfGroup.add(rattanDeck);
+
+  // Brass side suspension rods connecting shelf to plaque panel
+  for (const rz of [-0.92, 0.92]) {
+    const pin = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.032, 0.032, 0.22, 12),
+      materials.brass
+    );
+    pin.rotation.z = Math.PI / 2;
+    pin.position.set(1.94, 3.66, rz);
+    shelfGroup.add(pin);
+  }
+
+  // Hidden slim drawer housing underneath shelf
+  const drawerShell = new THREE.Mesh(
+    createExtrudedRoundedBox(2.42, 2.16, 0.44, 0.06, 0.015),
+    materials.woodDark
+  );
+  drawerShell.position.set(-0.35, 3.12, 0);
+  shelfGroup.add(drawerShell);
+
+  enableShadows(shelfGroup);
+  root.add(shelfGroup);
+  registerExplode(shelfGroup, new THREE.Vector3(0, -0.35, 0));
+
+  // Sliding Drawer Assembly
+  const drawerGroup = new THREE.Group();
+  drawerGroup.name = 'SlidingDrawer';
+  drawerGroup.position.set(-0.35, 3.17, 0);
+
+  // Drawer bottom & walls
+  const dBottom = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.05, 1.98), materials.woodDark);
+  dBottom.position.set(0, 0.025, 0.02);
+  drawerGroup.add(dBottom);
+
+  const dLeft = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.30, 1.98), materials.wood);
+  dLeft.position.set(-1.08, 0.18, 0.02);
+  drawerGroup.add(dLeft);
+
+  const dRight = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.30, 1.98), materials.wood);
+  dRight.position.set(1.08, 0.18, 0.02);
+  drawerGroup.add(dRight);
+
+  const dBack = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.30, 0.06), materials.wood);
+  dBack.position.set(0, 0.18, -0.94);
+  drawerGroup.add(dBack);
+
+  // Divider inside drawer
+  const dDiv = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 1.88), materials.woodDark);
+  dDiv.position.set(0.25, 0.14, 0.02);
+  drawerGroup.add(dDiv);
+
+  // Front fascia + sleek brass pull bar
+  const dFront = new THREE.Mesh(
+    createExtrudedRoundedBox(2.38, 0.10, 0.38, 0.03, 0.015),
+    materials.wood
+  );
+  dFront.position.set(0, 0.0, 1.07);
+  drawerGroup.add(dFront);
+
+  const pullBar = new THREE.Mesh(
+    createExtrudedRoundedBox(0.76, 0.08, 0.045, 0.02, 0.008),
+    materials.brass
+  );
+  pullBar.position.set(0, 0.19, 1.15);
+  drawerGroup.add(pullBar);
+
+  enableShadows(drawerGroup);
+  root.add(drawerGroup);
+
+  // =========================================================
+  // 5. MAIN TABLETOP ("TEA PLAQUE" WITH RECESSED STONE & DRAIN)
+  // =========================================================
+  const topGroup = new THREE.Group();
+  topGroup.name = 'MainTabletop';
+
+  const topFrame = new THREE.Mesh(
+    createExtrudedRoundedBox(4.60, 3.60, 0.34, 0.36, 0.045),
+    materials.wood
+  );
+  topFrame.position.set(0, 5.26, 0);
+  topGroup.add(topFrame);
+
+  // Brass inlay perimeter border
+  const borderShape = createRoundedRectShape(3.96, 3.04, 0.22);
+  borderShape.holes.push(createRoundedHolePath(0, 0, 3.84, 2.92, 0.18));
+  const borderGeo = new THREE.ExtrudeGeometry(borderShape, {
+    depth: 0.03,
+    bevelEnabled: false,
+    curveSegments: 24,
+  });
+  borderGeo.rotateX(-Math.PI / 2);
+  borderGeo.translate(-0.08, 5.58, 0);
+  const borderMesh = new THREE.Mesh(borderGeo, materials.brass);
+  topGroup.add(borderMesh);
+
+  // Recessed stone slab (main brewing zone)
+  const stoneSlab = new THREE.Mesh(
+    createExtrudedRoundedBox(3.10, 2.86, 0.08, 0.16, 0.015),
+    materials.stone
+  );
+  stoneSlab.position.set(-0.42, 5.50, 0);
+  topGroup.add(stoneSlab);
+
+  // Automatic kettle dock ring & concealed rear water-line grommet on tabletop
+  const kettleDockRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.68, 0.024, 12, 48),
+    materials.brass
+  );
+  kettleDockRing.rotation.x = Math.PI / 2;
+  kettleDockRing.position.set(-0.65, 5.582, 0.05);
+  topGroup.add(kettleDockRing);
+
+  const kettleDockBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.65, 0.66, 0.014, 48),
+    materials.brassDark
+  );
+  kettleDockBase.position.set(-0.65, 5.575, 0.05);
+  topGroup.add(kettleDockBase);
+
+  const topWaterPort = new THREE.Mesh(
+    new THREE.TorusGeometry(0.105, 0.022, 12, 28),
+    materials.brass
+  );
+  topWaterPort.rotation.x = Math.PI / 2;
+  topWaterPort.position.set(-0.65, 5.586, -1.08);
+  topGroup.add(topWaterPort);
+
+  // Dark recessed sleeve inside tabletop water-line bore so the opening clearly reads as a pass-through
+  const topPortBore = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.088, 0.088, 0.36, 24),
+    materials.brassDark
+  );
+  topPortBore.position.set(-0.65, 5.42, -1.08);
+  topGroup.add(topPortBore);
+
+  // Under-tabletop water-line guide collar aligned with vertical chase channel
+  const topUnderCollar = new THREE.Mesh(
+    new THREE.TorusGeometry(0.105, 0.02, 10, 24),
+    materials.brass
+  );
+  topUnderCollar.rotation.x = Math.PI / 2;
+  topUnderCollar.position.set(-0.65, 5.26, -1.08);
+  topGroup.add(topUnderCollar);
+
+  // Brass drain grille bay on the right side
+  const drainBase = new THREE.Mesh(
+    createExtrudedRoundedBox(0.68, 2.86, 0.06, 0.08, 0.01),
+    materials.brassDark
+  );
+  drainBase.position.set(1.50, 5.50, 0);
+  topGroup.add(drainBase);
+
+  for (let i = 0; i < 9; i++) {
+    const slat = new THREE.Mesh(
+      createExtrudedRoundedBox(0.032, 2.66, 0.045, 0.014, 0.005),
+      materials.brass
+    );
+    slat.position.set(1.24 + i * 0.065, 5.545, 0);
+    topGroup.add(slat);
+  }
+
+  enableShadows(topGroup);
+  root.add(topGroup);
+  registerExplode(topGroup, new THREE.Vector3(0, 0.95, 0));
+
+  // =========================================================
+  // 6. SWIVELING SIDE TRAY ("TEA TALLY" ARM)
+  // =========================================================
+  const swivelPivot = new THREE.Group();
+  swivelPivot.name = 'SwivelTrayPivot';
+  swivelPivot.position.set(-1.78, 5.60, -0.95);
+
+  // Brass vertical pivot shaft
+  const pivotShaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.085, 0.085, 0.72, 24),
+    materials.brass
+  );
+  pivotShaft.position.set(0, 0.36, 0);
+  swivelPivot.add(pivotShaft);
+
+  // Finial cap
+  const finial = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.115, 0.095, 0.07, 24),
+    materials.brass
+  );
+  finial.position.set(0, 0.72, 0);
+  swivelPivot.add(finial);
+
+  // Rotating tray body (offset from pivot so it swings gracefully)
+  const trayWood = new THREE.Mesh(
+    createExtrudedRoundedBox(2.20, 1.32, 0.16, 0.56, 0.025),
+    materials.wood
+  );
+  trayWood.position.set(0.66, 0.42, 0);
+  swivelPivot.add(trayWood);
+
+  const trayStone = new THREE.Mesh(
+    createExtrudedRoundedBox(1.88, 1.02, 0.05, 0.44, 0.01),
+    materials.stone
+  );
+  trayStone.position.set(0.66, 0.545, 0);
+  swivelPivot.add(trayStone);
+
+  const trayRing = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.14, 0.18, 24),
+    materials.brass
+  );
+  trayRing.position.set(0, 0.50, 0);
+  swivelPivot.add(trayRing);
+
+  enableShadows(swivelPivot);
+  root.add(swivelPivot);
+  registerExplode(swivelPivot, new THREE.Vector3(-0.95, 1.85, -0.45));
+
+  // =========================================================
+  // 7. TEA SET PROPS & DIMENSION GUIDES
+  // =========================================================
+  const teaSet = buildTeaSet(materials);
+  root.add(teaSet);
+  registerExplode(teaSet, new THREE.Vector3(0, 1.65, 0));
+
+  const dimensionsGroup = buildDimensionsGroup();
+  root.add(dimensionsGroup);
+
+  return {
+    root,
+    parts: {
+      swivelPivot,
+      drawerGroup,
+      doorLeftPivot,
+      doorRightPivot,
+      teaSet,
+      dimensionsGroup,
+      explodeEntries,
+    },
+    setSwivelAngle(deg) {
+      swivelPivot.rotation.y = THREE.MathUtils.degToRad(deg);
+    },
+    setDrawerOpen(ratio) {
+      // ratio: 0 (closed) to 1 (open)
+      drawerGroup.position.z = ratio * 1.48;
+    },
+    setCabinetOpen(ratio) {
+      // ratio: 0 (fully concealed) to 1 (doors swung open to swap water jug)
+      const angle = THREE.MathUtils.degToRad(ratio * 102);
+      doorLeftPivot.rotation.y = -angle;
+      doorRightPivot.rotation.y = angle;
+    },
+    setExplode(ratio) {
+      explodeEntries.forEach(({ obj, base, offset }) => {
+        obj.position.copy(base).addScaledVector(offset, ratio);
+      });
+    },
+    setTeaSetVisible(visible) {
+      teaSet.visible = visible;
+    },
+    setDimensionsVisible(visible) {
+      dimensionsGroup.visible = visible;
+    },
+    setWireframe(enabled) {
+      root.traverse((child) => {
+        if (child.isMesh && child.material) {
+          child.material.wireframe = enabled;
+        }
+      });
+    },
+  };
+}
+
+
+
+    const container = document.getElementById('canvas-container');
+    const toastEl = document.getElementById('toast');
+    const hudEl = document.querySelector('.hud');
+    const hudToggleBtn = document.getElementById('hud-toggle');
+    if (window.innerWidth <= 768) {
+      hudEl.classList.add('mobile-hidden');
+      hudToggleBtn.textContent = '展开控制面板';
+    }
+    hudToggleBtn.addEventListener('click', () => {
+      const hidden = hudEl.classList.toggle('mobile-hidden');
+      hudToggleBtn.textContent = hidden ? '展开控制面板' : '收起面板';
+    });
+    const showToast = (msg) => {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    };
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xe9e4db);
+    scene.fog = new THREE.Fog(0xe9e4db, 20, 48);
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(7.4, 6.2, 8.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0, 3.0, 0);
+    controls.minDistance = 2.5;
+    controls.maxDistance = 24;
+    controls.maxPolarAngle = Math.PI / 2 - 0.02;
+
+    // Lighting rig (warm gallery)
+    const hemiLight = new THREE.HemisphereLight(0xfffaf0, 0x7d7163, 0.95);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff3de, 1.9);
+    keyLight.position.set(9, 14, 10);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 2;
+    keyLight.shadow.camera.far = 36;
+    keyLight.shadow.camera.left = -7;
+    keyLight.shadow.camera.right = 7;
+    keyLight.shadow.camera.top = 9;
+    keyLight.shadow.camera.bottom = -4;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xcfe0ed, 0.7);
+    fillLight.position.set(-10, 6, -6);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffdfb0, 0.55);
+    rimLight.position.set(-4, 9, -12);
+    scene.add(rimLight);
+
+    // Subtle studio floor
+    const floorGeo = new THREE.CircleGeometry(28, 64);
+    const floorMat = new THREE.MeshStandardMaterial({
+      color: 0xe3ddd3,
+      roughness: 0.9,
+      metalness: 0.02,
+    });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Soft radial contact grid ring
+    const ringGeo = new THREE.RingGeometry(4.2, 4.24, 64);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0xbda77f,
+      transparent: true,
+      opacity: 0.28,
+      side: THREE.DoubleSide,
+    });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.005;
+    scene.add(ring);
+
+    // Build table state
+    let state = {
+      theme: 'walnut',
+      swivel: 32,
+      drawer: 0,
+      cabinet: 0,
+      explode: 0,
+      teaSet: true,
+      dims: false,
+      wire: false,
+      autoRotate: false,
+      darkStudio: false,
+    };
+
+    let currentTable = null;
+    function rebuildModel(themeKey) {
+      if (currentTable) {
+        scene.remove(currentTable.root);
+      }
+      const mats = createThemeMaterials(themeKey);
+      currentTable = buildTeaSideTable(mats);
+      currentTable.setSwivelAngle(state.swivel);
+      currentTable.setDrawerOpen(state.drawer);
+      currentTable.setCabinetOpen(state.cabinet);
+      currentTable.setExplode(state.explode);
+      currentTable.setTeaSetVisible(state.teaSet);
+      currentTable.setDimensionsVisible(state.dims);
+      currentTable.setWireframe(state.wire);
+      scene.add(currentTable.root);
+    }
+
+    rebuildModel(state.theme);
+
+    // Camera tweening
+    const viewPresets = {
+      hero: { pos: [7.4, 6.2, 8.8], target: [0, 3.0, 0] },
+      top: { pos: [0.0, 12.2, 0.8], target: [0, 4.8, 0] },
+      side: { pos: [10.2, 3.9, 0.6], target: [0.6, 3.2, 0] },
+      detail: { pos: [2.6, 6.9, 4.0], target: [-0.2, 5.5, -0.2] },
+      back: { pos: [-5.6, 5.0, -9.2], target: [0, 3.0, -0.4] },
+      low: { pos: [6.8, 1.9, 7.6], target: [0, 2.9, 0] },
+    };
+
+    let camGoal = null;
+    function flyToView(key) {
+      const p = viewPresets[key];
+      if (!p) return;
+      camGoal = {
+        pos: new THREE.Vector3(...p.pos),
+        target: new THREE.Vector3(...p.target),
+      };
+    }
+
+    // UI Bindings
+    document.querySelectorAll('#theme-btns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#theme-btns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.theme = btn.dataset.theme;
+        rebuildModel(state.theme);
+      });
+    });
+
+    document.querySelectorAll('#view-btns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#view-btns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        flyToView(btn.dataset.view);
+      });
+    });
+
+    const swivelRange = document.getElementById('swivel-range');
+    const swivelVal = document.getElementById('swivel-val');
+    swivelRange.addEventListener('input', () => {
+      state.swivel = Number(swivelRange.value);
+      swivelVal.textContent = `${state.swivel}°`;
+      currentTable.setSwivelAngle(state.swivel);
+    });
+
+    const drawerRange = document.getElementById('drawer-range');
+    const drawerVal = document.getElementById('drawer-val');
+    drawerRange.addEventListener('input', () => {
+      const pct = Number(drawerRange.value);
+      state.drawer = pct / 100;
+      drawerVal.textContent = `${pct}%`;
+      currentTable.setDrawerOpen(state.drawer);
+    });
+
+    const cabinetRange = document.getElementById('cabinet-range');
+    const cabinetVal = document.getElementById('cabinet-val');
+    cabinetRange.addEventListener('input', () => {
+      const pct = Number(cabinetRange.value);
+      state.cabinet = pct / 100;
+      cabinetVal.textContent = `${pct}%`;
+      currentTable.setCabinetOpen(state.cabinet);
+    });
+
+    const explodeRange = document.getElementById('explode-range');
+    const explodeVal = document.getElementById('explode-val');
+    explodeRange.addEventListener('input', () => {
+      const pct = Number(explodeRange.value);
+      state.explode = pct / 100;
+      explodeVal.textContent = `${pct}%`;
+      currentTable.setExplode(state.explode);
+    });
+
+    const toggleBtn = (id, key, onChange) => {
+      const el = document.getElementById(id);
+      el.addEventListener('click', () => {
+        state[key] = !state[key];
+        el.classList.toggle('active', state[key]);
+        onChange(state[key]);
+      });
+    };
+
+    toggleBtn('btn-teaset', 'teaSet', (v) => currentTable.setTeaSetVisible(v));
+    toggleBtn('btn-dims', 'dims', (v) => currentTable.setDimensionsVisible(v));
+    toggleBtn('btn-wire', 'wire', (v) => currentTable.setWireframe(v));
+    toggleBtn('btn-rotate', 'autoRotate', (v) => {
+      controls.autoRotate = v;
+      controls.autoRotateSpeed = 1.4;
+    });
+
+    document.getElementById('btn-studio').addEventListener('click', (e) => {
+      state.darkStudio = !state.darkStudio;
+      const bg = state.darkStudio ? 0x181715 : 0xe9e4db;
+      const floorCol = state.darkStudio ? 0x22201d : 0xe3ddd3;
+      scene.background.setHex(bg);
+      scene.fog.color.setHex(bg);
+      floorMat.color.setHex(floorCol);
+      e.target.classList.toggle('active', state.darkStudio);
+      e.target.textContent = state.darkStudio ? '切换暖光茶室背景' : '切换深色展厅背景';
+    });
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.getElementById('btn-export-glb').addEventListener('click', () => {
+      const exporter = new GLTFExporter();
+      const prevDim = currentTable.parts.dimensionsGroup.visible;
+      currentTable.parts.dimensionsGroup.visible = false;
+      exporter.parse(
+        currentTable.root,
+        (result) => {
+          currentTable.parts.dimensionsGroup.visible = prevDim;
+          const blob = new Blob([result], { type: 'model/gltf-binary' });
+          downloadBlob(blob, `qiyun-tea-side-table-${state.theme}.glb`);
+          showToast('已导出 GLB 三维模型');
+        },
+        () => {
+          currentTable.parts.dimensionsGroup.visible = prevDim;
+          showToast('导出 GLB 失败，请重试');
+        },
+        { binary: true }
+      );
+    });
+
+    document.getElementById('btn-export-obj').addEventListener('click', () => {
+      const exporter = new OBJExporter();
+      const prevDim = currentTable.parts.dimensionsGroup.visible;
+      currentTable.parts.dimensionsGroup.visible = false;
+      const result = exporter.parse(currentTable.root);
+      currentTable.parts.dimensionsGroup.visible = prevDim;
+      const blob = new Blob([result], { type: 'text/plain;charset=utf-8' });
+      downloadBlob(blob, `qiyun-tea-side-table-${state.theme}.obj`);
+      showToast('已导出 OBJ 三维模型');
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    controls.addEventListener('start', () => {
+      camGoal = null;
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (camGoal) {
+        camera.position.lerp(camGoal.pos, 0.08);
+        controls.target.lerp(camGoal.target, 0.08);
+        if (camera.position.distanceTo(camGoal.pos) < 0.04) {
+          camGoal = null;
+        }
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
